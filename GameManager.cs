@@ -35,6 +35,7 @@ public class GameManager : MonoBehaviour
             score += Time.deltaTime;
             if (scoreText != null)
                 scoreText.text = "Time: " + score.ToString("F1");
+            if (SSPolish.On) SSPolish.OnTimer(score); // POLISH: timer pulse + new record pop
         }
     }
 
@@ -65,6 +66,8 @@ public class GameManager : MonoBehaviour
         }
 
         UpdateBestTimeUI();
+
+        if (SSPolish.On) SSPolish.OnGameOver(isNewRecord); // POLISH: game over screen pops in
     }
 
     void UpdateBestTimeUI()
@@ -78,10 +81,12 @@ public class GameManager : MonoBehaviour
 
     public void RestartGame()
     {
+        if (SSPolish.On) { SSPolish.LoadScene(SceneManager.GetActiveScene().name); return; } // POLISH: fade
         SceneManager.LoadScene(SceneManager.GetActiveScene().name);
     }
     public void GoToMainMenu()
     {
+        if (SSPolish.On) { SSPolish.LoadScene(0); return; } // POLISH: fade
         SceneManager.LoadScene(0);
     }
 }

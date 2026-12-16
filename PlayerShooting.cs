@@ -7,6 +7,8 @@ public class PlayerShooting : MonoBehaviour
 
     void Update()
     {
+        if (SSPolish.On && SSPolish.BlockShooting) return; // POLISH: no shooting during the 3-2-1 countdown or while paused
+
         if (Mouse.current.leftButton.wasPressedThisFrame)
         {
             Shoot();
@@ -23,6 +25,12 @@ public class PlayerShooting : MonoBehaviour
         float angle = Mathf.Atan2(direction.y, direction.x) * Mathf.Rad2Deg;
         Quaternion rotation = Quaternion.Euler(0, 0, angle);
 
-        Instantiate(bulletPrefab, transform.position, rotation);
+        // POLISH: the bullet leaves from the front of the player, with a muzzle flash, sound and recoil
+        Vector2 spawnPos = transform.position;
+        if (SSPolish.On) spawnPos = SSPolish.MuzzlePoint(transform, direction);
+
+        Instantiate(bulletPrefab, spawnPos, rotation);
+
+        if (SSPolish.On) SSPolish.OnShoot(transform, spawnPos, direction);
     }
 }

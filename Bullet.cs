@@ -8,6 +8,7 @@ public class Bullet : MonoBehaviour
     void Start()
     {
         Destroy(gameObject, lifeTime);
+        if (SSPolish.On) SSPolish.OnBulletSpawn(this); // POLISH: glow + trail
     }
 
     void Update()
@@ -21,6 +22,12 @@ public class Bullet : MonoBehaviour
 
         if (enemy != null)
         {
+            if (SSPolish.On)
+            {
+                // POLISH: ignore enemies that are already bursting, and show the impact
+                if (SSPolish.IsDying(enemy)) return;
+                SSPolish.OnBulletHit(this, enemy);
+            }
             enemy.TakeDamage();
             Destroy(gameObject);
         }

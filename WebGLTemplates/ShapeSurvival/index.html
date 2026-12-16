@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="en-us">
+  <head>
+    <meta charset="utf-8">
+    <meta http-equiv="Content-Type" content="text/html; charset=utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Shape Survivor | {{{ PRODUCT_NAME }}}</title>
+    <link rel="shortcut icon" href="TemplateData/favicon.ico">
+    <link rel="stylesheet" href="TemplateData/style.css">
+  </head>
+  <body>
+    <div id="ss-bg"><div id="ss-grid"></div><div id="ss-glow"></div></div>
+
+    <header id="ss-header">
+      <div id="ss-title"><span class="ss-w1">SHAPE</span> <span class="ss-w2">SURVIVOR</span></div>
+      <div id="ss-sub">SURVIVE THE SWARM &nbsp;·&nbsp; ONE HIT AND YOU'RE OUT</div>
+    </header>
+
+    <main id="unity-container" class="unity-desktop">
+      <div id="ss-frame">
+        <canvas id="unity-canvas" width={{{ WIDTH }}} height={{{ HEIGHT }}} tabindex="-1"></canvas>
+
+        <div id="unity-loading-bar">
+          <div id="ss-load-shape"><i></i><i></i><i></i></div>
+          <div id="ss-load-label">LOADING THE ARENA</div>
+          <div id="unity-progress-bar-empty"><div id="unity-progress-bar-full"></div></div>
+          <div id="ss-load-pct">0%</div>
+          <div id="ss-tip">TIP: A RED RING SHOWS WHERE AN ENEMY IS ABOUT TO APPEAR</div>
+        </div>
+
+        <div id="unity-warning"> </div>
+      </div>
+
+      <footer id="unity-footer">
+        <div id="ss-keys">
+          <span class="k">W</span><span class="k">A</span><span class="k">S</span><span class="k">D</span><b>MOVE</b>
+          <span class="k">MOUSE</span><b>AIM</b>
+          <span class="k">CLICK</span><b>SHOOT</b>
+          <span class="k">ESC</span><b>PAUSE</b>
+        </div>
+        <button id="unity-fullscreen-button" type="button" title="Fullscreen">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5" /></svg>
+          FULLSCREEN
+        </button>
+      </footer>
+      <div id="ss-credit">A GAME BY OLIVER TONG</div>
+    </main>
+
+    <script>
+      var canvas = document.querySelector("#unity-canvas");
+
+      // Messages from the engine: shown in a styled banner instead of a browser alert
+      function unityShowBanner(msg, type) {
+        var warningBanner = document.querySelector("#unity-warning");
+        function updateBannerVisibility() {
+          warningBanner.style.display = warningBanner.children.length ? 'block' : 'none';
+        }
+        var div = document.createElement('div');
+        div.innerHTML = msg;
+        div.className = type == 'error' ? 'ss-error' : (type == 'warning' ? 'ss-warn' : 'ss-info');
+        warningBanner.appendChild(div);
+        if (type != 'error') {
+          setTimeout(function() {
+            warningBanner.removeChild(div);
+            updateBannerVisibility();
+          }, 5000);
+        }
+        updateBannerVisibility();
+      }
+
+      var buildUrl = "Build";
+      var loaderUrl = buildUrl + "/{{{ LOADER_FILENAME }}}";
+      var config = {
+        arguments: [],
+        dataUrl: buildUrl + "/{{{ DATA_FILENAME }}}",
+        frameworkUrl: buildUrl + "/{{{ FRAMEWORK_FILENAME }}}",
+#if USE_THREADS
+        workerUrl: buildUrl + "/{{{ WORKER_FILENAME }}}",
+#endif
+#if USE_WASM
+        codeUrl: buildUrl + "/{{{ CODE_FILENAME }}}",
+#endif
+#if MEMORY_FILENAME
+        memoryUrl: buildUrl + "/{{{ MEMORY_FILENAME }}}",
+#endif
+#if SYMBOLS_FILENAME
+        symbolsUrl: buildUrl + "/{{{ SYMBOLS_FILENAME }}}",
+#endif
+        streamingAssetsUrl: "StreamingAssets",
+        companyName: {{{ JSON.stringify(COMPANY_NAME) }}},
+        productName: {{{ JSON.stringify(PRODUCT_NAME) }}},
+        productVersion: {{{ JSON.stringify(PRODUCT_VERSION) }}},
+        showBanner: unityShowBanner,
+      };
+
+      if (/iPhone|iPad|iPod|Android/i.test(navigator.userAgent)) {
+        var meta = document.createElement('meta');
+        meta.name = 'viewport';
+        meta.content = 'width=device-width, height=device-height, initial-scale=1.0, user-scalable=no, shrink-to-fit=yes';
+        document.getElementsByTagName('head')[0].appendChild(meta);
+        document.querySelector("#unity-container").className = "unity-mobile";
+        canvas.className = "unity-mobile";
+      }
+
+      // rotating tips while loading
+      var tips = [
+        "TIP: A RED RING SHOWS WHERE AN ENEMY IS ABOUT TO APPEAR",
+        "TIP: KILLS LESS THAN 1.5 S APART BUILD A COMBO",
+        "TIP: THE ARENA HEATS UP EVERY 15 SECONDS",
+        "TIP: MEDALS AT 10, 20, 30, 45 AND 60 SECONDS",
+        "TIP: RED SCREEN EDGES MEAN ENEMIES ARE CLOSE",
+        "TIP: PRESS ESC TO PAUSE, R TO RESTART"
+      ];
+      var tipIndex = 0;
+      var tipTimer = setInterval(function () {
+        tipIndex = (tipIndex + 1) % tips.length;
+        var el = document.querySelector("#ss-tip");
+        el.classList.remove("show"); void el.offsetWidth; el.classList.add("show");
+        el.textContent = tips[tipIndex];
+      }, 2600);
+
+      document.querySelector("#unity-loading-bar").style.display = "flex";
+
+      var script = document.createElement("script");
+      script.src = loaderUrl;
+      script.onload = () => {
+        createUnityInstance(canvas, config, (progress) => {
+          var p = Math.round(100 * progress);
+          document.querySelector("#unity-progress-bar-full").style.width = p + "%";
+          document.querySelector("#ss-load-pct").textContent = p + "%";
+        }).then((unityInstance) => {
+          clearInterval(tipTimer);
+          var bar = document.querySelector("#unity-loading-bar");
+          bar.classList.add("done");
+          setTimeout(function () { bar.style.display = "none"; }, 450);
+          document.querySelector("#unity-fullscreen-button").onclick = () => {
+            unityInstance.SetFullscreen(1);
+          };
+          canvas.focus();
+        }).catch((message) => {
+          unityShowBanner(message, 'error');
+        });
+      };
+      document.body.appendChild(script);
+    </script>
+  </body>
+</html>

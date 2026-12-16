@@ -1,0 +1,150 @@
+Shape Survival - polish pass (9 Dec 2026)
+=========================================
+
+HOW TO SWITCH BACK
+------------------
+Tools > Polish > Use Old Game   - the original game (every polish hook is skipped)
+Tools > Polish > Use New Game   - the polished game
+The switch is the asset Assets/Polish/Resources/SSPolishSettings.asset (Enabled on/off).
+Full undo: see _Backup_Before_Polish_2026-12-09/README.txt in the project folder.
+
+GANTT ROWS
+----------
+VFX: muzzle flash, bullet trail, recoil
+  Muzzle flash + sparks at the front of the player, bullets glow and leave a short light trail,
+  the player shape kicks back when shooting and the camera gets a tiny push. (SSFx, SSBulletFx, SSPlayerFx)
+Enemy Reaction: hit flash, death burst, spawn-in pop
+  Enemies flash white when shot, then burst into shards, sparks and a ring in their colour.
+  New enemies appear at the screen edge after a short red warning ring, then pop in (grow past
+  full size, settle, white fading to red). A bursting enemy can't hurt you. (SSEnemyFx, SSPolish.SpawnEnemy)
+Camera Shake + hit feedback on kills and death
+  Small shake + a 35 ms freeze on every kill, big shake + white flash + slow motion + a big burst
+  when you die. (SSShake, SSHost.HitStop / SlowMotion / Flash)
+Smooth Rotation: player and enemies face aim/target
+  The player smoothly turns toward the mouse (a small pointer shows where you aim); enemies turn
+  to face you with a little wobble. Only the picture turns - the physics body is unchanged.
+SFX: shoot, hit, explosion, game over
+  New sounds (made for this project): shoot, hit, enemy explosion, player death, game over,
+  new record fanfare, spawn, 10-second tick, button hover/click, scene whoosh. (Resources/SSAudio)
+UI Feedback: timer pulse, new record pop, button + scene fade
+  The timer ticks every second and pulses big + cyan every 10 seconds; "NEW RECORD!" pops up the
+  moment you pass your best time and the timer turns gold; the game over text and buttons pop in
+  over a dark panel (confetti for a new record); buttons grow on hover, squash on press and click;
+  every scene change fades through black. (SSUi, SSButtonFx, SSHost)
+
+ALSO
+----
+- A faint neon grid on the floor: the background used to be one flat colour, so you could not see
+  yourself move. It flashes on the 10-second milestones. (SSGrid)
+- Soft glow behind the player, enemies and bullets.
+- The camera follow is now smooth at any frame rate (it used to depend on FPS).
+- Two enemies touching you in the same moment no longer run Game Over twice.
+
+EDITOR TOOLS (Tools > Polish)
+-----------------------------
+1 - Set Up Polish: imports the effect textures and sounds, makes the materials and the switch (safe to run again)
+WebGL Test Build -> Builds/WebGL-Test (FINAL_WEB_BUILD is not touched)
+Test > god mode, F9 screenshot, F6 spawn 8 enemies, F7 destroy every enemy, lose now,
+       "pretend my best time is 5 s" / "restore my real best time" (to see the record pop).
+
+CREDITS
+-------
+All sounds and effect textures in Assets/Polish were generated for this project (the final pass adds the
+Oxanium font - see FINAL PASS > CREDITS).
+
+IDEAS FOR LATER - BALANCE (saved 10 Dec 2026, NOT done yet)
+-----------------------------------------------------------
+What the numbers say about the current game:
+- The difficulty stops growing after ~20 s: spawning starts at one enemy every 2 s and drops 0.1 s
+  per enemy, so after ~17 enemies it sits at the minimum (one every 0.3 s) forever.
+- Bullets (10) are slower than the player (11); enemies are 5, so circling around them always works.
+- Only one enemy type, one hit kills it; kills don't count toward the score (score = time only).
+- One touch = game over, no health or pickups.
+Suggested changes (keep them switchable like the rest):
+1. Slower difficulty curve: ramp the spawn rate over ~90 s instead of 20 s, and slowly raise
+   enemy speed from 5 to ~7.5.
+2. New shapes over time: a fast fragile triangle (from 30 s), a big 3-hit hexagon (from 60 s,
+   so the white hit flash matters), maybe a circle that splits in two when shot.
+3. Better shooting: hold to fire at a set rate (~6 shots/s), bullets about twice the player's speed.
+4. Show kills and best kill streak on the game over screen (a kill bonus in the score is optional).
+5. Optional: a short dash on Space with a cooldown.
+Recommended first: 1, 2 and 3.
+
+
+FINAL PASS - "maximum polish" (10 Dec 2026)  -  the UI is the highlight
+=====================================================================
+The core game is NOT changed: same speeds (player 11, enemy 5, bullet 10), same spawn rate and curve,
+one hit kills both ways, score = time survived. Everything below is presentation, sound and options,
+and all of it is switched by the same Tools > Polish > Use Old Game / Use New Game switch.
+Backup of the state right before this pass: _Backup_Before_FinalPolish_2026-12-10 (project folder).
+
+NEW UI STYLE (SSTheme)
+  One look for every screen: dark glass panels with cut corners, thin neon lines and a soft glow,
+  the Oxanium font (3 weights, SIL Open Font License - Assets/Polish/Fonts), neon buttons that light up,
+  sweep and squash (SSUiButton), animated switches and sliders (SSToggle, SSSlider).
+MAIN MENU (SSMenu, SSMenuDemo, SSTitleFx)
+  Animated "SHAPE SURVIVOR" title (letters drop in, wave, shimmer), tagline, PLAY / SETTINGS / QUIT
+  (QUIT is hidden in the web build), BEST RUN card with your medal, the medal ladder (10/20/30/45/60 s),
+  controls row, credit, and a live demo of the game playing itself behind the menu. ENTER / SPACE = play.
+IN-GAME HUD (SSHud)
+  Timer panel (still pulses every second and big every 10 s), a bar that fills toward your best time,
+  medal badge (pops on each new medal), stage panel with 5 pips, kills counter, x2..xN combo chip,
+  "x3" pop-ups at kills, NEW RECORD! chip, ESC PAUSE hint, 3-2-1 countdown then SURVIVE!,
+  milestone banners at 15/30/45/60/90/120 s.
+DANGER FEEDBACK (SSDanger, SSCursor)
+  Red screen edges + heartbeat when enemies are close, arrows on the screen edge for enemies off screen,
+  neon crosshair instead of the Windows cursor (kicks on every shot, red over an enemy).
+RESULTS CARD (SSResults) - replaces the old game over text
+  GAME OVER / NEW RECORD!, time counting up, "x s short of your best" / "beat your best by x s",
+  medal stamp, KILLS / SHOTS / ACCURACY / BEST COMBO tiles, TRY AGAIN [R] / MAIN MENU [ESC].
+  Click or any key skips the build-up. The buttons call GameManager.RestartGame / GoToMainMenu.
+PAUSE + SETTINGS (SSPause, SSSettingsPanel, SSSettings)
+  ESC or P pauses (also when the window loses focus): RESUME / RESTART / SETTINGS / MAIN MENU.
+  Settings: music + sound volume, screen shake, screen flashes, colour-blind player (blue),
+  3-2-1 countdown, camera looks toward aim (OFF by default, so the camera feels like the original),
+  off-screen enemy arrows. Saved in PlayerPrefs (SS_*).
+ARENA (SSGrid, SSBackdrop, SSHeat)
+  Living grid: bends like rubber - explosions ripple it, the player pushes it, enemies pull it,
+  bullets leave a wake. Dust layers with parallax and colour clouds behind it.
+  The arena "heats up" every 15 s (CALM -> WARMING UP -> HEATED -> BOILING -> MELTDOWN):
+  grid, a light tint on the original background, HUD accents and music change. Only visual.
+SHAPES (your original design is kept: aqua player, red enemies, same shapes and sizes)
+  Player warps in, thruster particles, afterimages at full speed; enemies breathe and leave a faint trail
+  (always in their original neon red); the enemy that got you is marked when you die; missed bullets
+  fizzle out.
+  (The visuals now use the normal sprite material with the same neon colours, so the white hit flash,
+  pop-ins and colours really show - the physics objects and their materials are untouched.)
+CAMERA (SSCamFx): zooms in on your death during the slow motion; optional look-ahead toward the aim.
+SOUND + MUSIC (SSMusic, SSAudio)
+  Music made for this project: calm menu track; in-game track in 4 layers that join as the arena heats
+  up (0 s pads, 15 s drums, 30 s bass, 45 s lead), goes quiet when paused, winds down like a tape stop
+  when you die. New sounds: countdown, GO, milestone, medal, combo, tally, pause/resume, heartbeat,
+  panel, toggle, warp-in. Sounds are panned left/right by where they happen.
+WEB PAGE (Assets/WebGLTemplates/ShapeSurvival)
+  Custom loading page: neon title, animated grid floor, loading bar with %, rotating tips,
+  controls row, fullscreen button, credit. Use New Game selects it, Use Old Game puts Unity's default back.
+
+NEW TEST TOOLS (Tools > Polish > Test)
+  F8  Skip ahead 15 s (stage colours, music layers, banners - the timer and score stay real)
+  Reset the Settings panel options
+TIMING CHECK: an idle player dies at 1.8 s in both the old and the new game (same as before).
+
+FILES ADDED IN THE FINAL PASS (delete these + restore the backup to undo it)
+  Assets/Polish/Scripts: SSBackdrop, SSCamFx, SSCursor, SSDanger, SSHeat, SSHud, SSMenu, SSMenuDemo,
+    SSMusic, SSPause, SSRank, SSResults, SSRun, SSSettings, SSSettingsPanel, SSSlider, SSTheme,
+    SSTitleFx, SSToggle, SSUiButton
+  Assets/Polish/Fonts (Oxanium + licence), Assets/Polish/Resources/SSUI (UI sprites, font assets,
+    glow materials), Assets/Polish/Resources/SSMusic, new sounds in Resources/SSAudio,
+    Resources/SSFx/ss_gridline.png + ss_grid.mat, Assets/WebGLTemplates/ShapeSurvival
+  Changed: SSAudio, SSBulletFx, SSEnemyFx, SSFx, SSGrid (rewritten), SSHost, SSPlayerFx, SSPolish,
+    SSShake, SSUi, SSVisual, Editor/SSPolishMenu, and one guarded line each in PlayerShooting.cs
+    (no shooting during countdown / pause) and CameraFollow.cs (optional look-ahead).
+
+CREDITS
+  Oxanium font (c) The Oxanium Project Authors, SIL Open Font License 1.1.
+  All other sounds, music, sprites and effect textures were generated for this project.
+
+FINAL_WEB_BUILD (11 Dec 2026)
+  Rebuilt with Tools > Polish > FINAL Web Build (same folder, same file names, same Brotli settings).
+  WebGame_Upload.zip.zip remade the same way (index.html, Build/, TemplateData/ at the top).
+  The previous build + zip are in _Backup_Before_FinalPolish_2026-12-10/FINAL_WEB_BUILD_before_final_polish.

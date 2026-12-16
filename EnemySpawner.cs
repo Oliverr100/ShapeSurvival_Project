@@ -41,6 +41,9 @@ public class EnemySpawner : MonoBehaviour
     {
         if (enemyPrefab != null && player != null)
         {
+            // POLISH: spawn at the screen edge after a warning ring (the enemy then pops in)
+            if (SSPolish.On) { SSPolish.SpawnEnemy(enemyPrefab, player, spawnDistance); return; }
+
             Vector2 randomPoint = Random.insideUnitCircle.normalized * spawnDistance;
             Vector3 spawnPos = player.position + (Vector3)randomPoint;
 

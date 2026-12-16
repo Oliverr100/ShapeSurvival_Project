@@ -16,6 +16,7 @@ public class EnemyAI : Character
                 playerTarget = p.transform;
             }
         }
+        if (SSPolish.On) SSPolish.OnEnemySpawn(this); // POLISH: pop-in, glow, face the player
     }
 
     void Update()
@@ -28,6 +29,9 @@ public class EnemyAI : Character
 
     public override void TakeDamage()
     {
+        // POLISH: white hit flash, then a burst of shards, shake and sound
+        if (SSPolish.On) { SSPolish.KillEnemy(this, explosionPrefab); return; }
+
         if (explosionPrefab != null)
         {
             Instantiate(explosionPrefab, transform.position, Quaternion.identity);
@@ -41,6 +45,7 @@ public class EnemyAI : Character
 
         if (player != null)
         {
+            if (SSPolish.On && !SSPolish.CanHurt(this)) return; // POLISH: a bursting enemy is harmless
             player.TakeDamage();
         }
     }
