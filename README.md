@@ -1,5 +1,5 @@
 <p align="center">
-  <a href="https://oliverrr100.itch.io/shape-survivor"><img src="https://github.com/Oliverr100/Oliverr100/raw/main/assets/card-shape-survivor.webp" alt="Shape Survivor gameplay: a mint square shoots at red squares on a neon grid, with the survival timer, medal and kill combo at the top." width="100%"></a>
+  <a href="https://oliverrr100.itch.io/shape-survivor"><picture><source type="image/avif" srcset="https://github.com/Oliverr100/Oliverr100/raw/main/assets/card-shape-survivor.avif"><img src="https://github.com/Oliverr100/Oliverr100/raw/main/assets/card-shape-survivor.webp" alt="Shape Survivor gameplay: a mint square shoots down red squares on a bending neon grid, builds a combo and ends on the new record card." width="100%"></picture></a>
 </p>
 
 # Shape Survivor
