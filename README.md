@@ -22,13 +22,15 @@ A single-player survival game where you last as long as you can against a swarm 
 - `EnemySpawner.cs` spawns enemies on a ring around the player. The delay between spawns starts at 2 seconds and shrinks with every spawn down to 0.3 seconds, so the pressure keeps rising the longer you last.
 - `PlayerShooting.cs` reads the mouse through the Input System and aims each bullet at the cursor.
 - `GameManager.cs` runs the survival timer, the game over and the best time, which is stored with `PlayerPrefs`.
-- `Polish/` adds the presentation without changing the core game: muzzle flash, hit flash, death bursts, camera shake and hit-stop, a neon grid that bends, a full UI (main menu with a live demo, HUD with medals and combo, danger warnings, pause and settings, results card), layered music and new sounds. **Tools > Polish > Use Old Game / Use New Game** switches it.
-
-This repo holds the project's `Assets` folder plus `ProjectSettings`.
+- `Assets/Polish/` adds the presentation without changing the core game: muzzle flash, hit flash, death bursts, camera shake and hit-stop, a neon grid that bends, a full UI (main menu with a live demo, HUD with medals and combo, danger warnings, pause and settings, results card), layered music and new sounds. **Tools > Polish > Use Old Game / Use New Game** switches it.
 
 ## Built with
 
 Unity 6 (6000.3.3f1), C#, the Input System, TextMesh Pro and a custom WebGL template.
+
+## Open the project
+
+Clone the repo, add the folder in Unity Hub and open it with Unity 6000.3.3f1. The newest build is on [itch.io](https://oliverrr100.itch.io/shape-survivor).
 
 ---
 
