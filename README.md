@@ -19,7 +19,7 @@ A single-player survival game where you last as long as you can against a swarm 
 ## How it works
 
 - `Character.cs` is an abstract base class that holds speed, health and movement. The player (`PlayerAction.cs`) and the enemies (`EnemyAI.cs`) both inherit from it, and each one implements its own `TakeDamage()`.
-- `EnemySpawner.cs` spawns enemies on a ring around the player. The delay between spawns starts at 2 seconds and shrinks with every spawn down to 0.3 seconds, so the pressure keeps rising the longer you last.
+- `EnemySpawner.cs` spawns enemies on a ring around the player. The delay between spawns starts at 2 seconds and shrinks with every spawn down to 0.2 seconds, so the pressure keeps rising the longer you last.
 - `PlayerShooting.cs` reads the mouse through the Input System and aims each bullet at the cursor.
 - `GameManager.cs` runs the survival timer, the game over and the best time, which is stored with `PlayerPrefs`.
 - `Assets/Polish/` adds the presentation without changing the core game: muzzle flash, hit flash, death bursts, camera shake and hit-stop, a neon grid that bends, a full UI (main menu with a live demo, HUD with medals and combo, danger warnings, pause and settings, results card), layered music and new sounds. **Tools > Polish > Use Old Game / Use New Game** switches it.
