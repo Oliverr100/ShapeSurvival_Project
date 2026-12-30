@@ -56,7 +56,7 @@ IDEAS FOR LATER - BALANCE (saved 10 Dec 2026, NOT done yet)
 -----------------------------------------------------------
 What the numbers say about the current game:
 - The difficulty stops growing after ~20 s: spawning starts at one enemy every 2 s and drops 0.1 s
-  per enemy, so after ~17 enemies it sits at the minimum (one every 0.3 s) forever.
+  per enemy, so after ~18 enemies it sits at the minimum (one every 0.2 s) forever.
 - Bullets (10) are slower than the player (11); enemies are 5, so circling around them always works.
 - Only one enemy type, one hit kills it; kills don't count toward the score (score = time only).
 - One touch = game over, no health or pickups.
